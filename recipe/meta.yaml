@@ -16,11 +16,9 @@ build:
   # libboost-headers (see run), not the compiled libboost.
   ignore_run_exports_from:
     - libboost-devel
-  run_exports:
-    # 2023/05 -- hmaarrfk
-    # Set to same pin as msgpack-c
-    # https://github.com/conda-forge/msgpack-c-feedstock/blob/main/recipe/meta.yaml#L21
-    - {{ pin_subpackage('msgpack-cxx', max_pin='x') }}
+  # msgpack-cxx is header-only and installs no shared library, so it has no
+  # run_exports: consumers do not need it at runtime.
+  # https://github.com/conda-forge/msgpack-cxx-feedstock/issues/16
 
 requirements:
   build:
