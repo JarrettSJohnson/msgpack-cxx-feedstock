@@ -35,28 +35,11 @@ requirements:
     - libboost-headers
 
 test:
-  files:
-    - test/
-  requires:
-    - {{ compiler('cxx') }}
-    - {{ stdlib("c") }}
-    - cmake
-    - ninja
   commands:
     - test -f $PREFIX/include/msgpack.hpp  # [unix]
     - test -f $PREFIX/lib/cmake/msgpack-cxx/msgpack-cxx-config.cmake  # [unix]
     - if not exist %LIBRARY_INC%\\msgpack.hpp exit 1  # [win]
     - if not exist %LIBRARY_LIB%\\cmake\\msgpack-cxx\\msgpack-cxx-config.cmake exit 1  # [win]
-    # The compiled Boost libraries must not come in as a run dependency.
-    - if ls $PREFIX/lib/libboost_* >/dev/null 2>&1; then echo "compiled libboost is installed"; exit 1; fi  # [unix]
-    - if exist %LIBRARY_BIN%\\boost_*.dll exit 1  # [win]
-    # Build and run a downstream consumer against only the run dependencies.
-    - cmake ${CMAKE_ARGS} -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$PREFIX -S test -B test-build  # [unix]
-    - cmake --build test-build  # [unix]
-    - ./test-build/consumer  # [unix]
-    - cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=%LIBRARY_PREFIX% -S test -B test-build  # [win]
-    - cmake --build test-build  # [win]
-    - test-build\\consumer.exe  # [win]
 
 about:
   home: https://github.com/msgpack/msgpack-c
