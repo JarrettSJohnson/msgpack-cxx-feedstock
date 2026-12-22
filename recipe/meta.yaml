@@ -10,12 +10,10 @@ source:
     sha256: a72ff7471eb8adf8470a21aec33d70f184a20e215f167e2d4c38d56d9a377205
 
 build:
-  number: 0
-  # libboost-devel is only in host for the test suite, which links Boost.Test.
-  # The installed headers use header-only Boost, so consumers need
-  # libboost-headers (see run), not the compiled libboost.
-  ignore_run_exports_from:
-    - libboost-devel
+  number: 1
+  # Header-only. Built once for unix and once for win (see noarch_platforms in
+  # conda-forge.yml) because the install prefix is different on Windows.
+  noarch: generic
   # msgpack-cxx is header-only and installs no shared library, so it has no
   # run_exports: consumers do not need it at runtime.
   # https://github.com/conda-forge/msgpack-cxx-feedstock/issues/16
@@ -27,9 +25,12 @@ requirements:
     - cmake
     - ninja
   host:
+    # Only needed for the test suite
     - libboost-devel
     - zlib
   run:
+    - __unix  # [unix]
+    - __win  # [win]
     # msgpack-cxx-config.cmake calls find_dependency(Boost) and the headers
     # include Boost headers, so consumers need them at build time.
     - libboost-headers
