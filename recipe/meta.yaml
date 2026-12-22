@@ -11,11 +11,14 @@ source:
 
 build:
   number: 0
-  run_exports:
-    # 2023/05 -- hmaarrfk
-    # Set to same pin as msgpack-c
-    # https://github.com/conda-forge/msgpack-c-feedstock/blob/main/recipe/meta.yaml#L21
-    - {{ pin_subpackage('msgpack-cxx', max_pin='x') }}
+  # libboost-devel is only in host for the test suite, which links Boost.Test.
+  # The installed headers use header-only Boost, so consumers need
+  # libboost-headers (see run), not the compiled libboost.
+  ignore_run_exports_from:
+    - libboost-devel
+  # msgpack-cxx is header-only and installs no shared library, so it has no
+  # run_exports: consumers do not need it at runtime.
+  # https://github.com/conda-forge/msgpack-cxx-feedstock/issues/16
 
 requirements:
   build:
@@ -27,6 +30,9 @@ requirements:
     - libboost-devel
     - zlib
   run:
+    # msgpack-cxx-config.cmake calls find_dependency(Boost) and the headers
+    # include Boost headers, so consumers need them at build time.
+    - libboost-headers
 
 test:
   commands:
@@ -46,3 +52,4 @@ extra:
   recipe-maintainers:
     - traversaro
     - hmaarrfk
+    - JarrettSJohnson
