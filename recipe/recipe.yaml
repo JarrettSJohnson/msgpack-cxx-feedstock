@@ -1,16 +1,18 @@
-{% set name = "msgpack-cxx" %}
-{% set version = "9.0.0" %}
+schema_version: 1
+
+context:
+  version: "9.0.0"
 
 package:
-  name: {{ name }}
-  version: {{ version }}
+  name: msgpack-cxx
+  version: ${{ version }}
 
 source:
-  - url: https://github.com/msgpack/msgpack-c/archive/cpp-{{ version }}.tar.gz
+  - url: https://github.com/msgpack/msgpack-c/archive/cpp-${{ version }}.tar.gz
     sha256: a72ff7471eb8adf8470a21aec33d70f184a20e215f167e2d4c38d56d9a377205
 
 build:
-  number: 1
+  number: 2
   # Header-only. Built once for unix and once for win (see noarch_platforms in
   # conda-forge.yml) because the install prefix is different on Windows.
   noarch: generic
@@ -20,8 +22,8 @@ build:
 
 requirements:
   build:
-    - {{ compiler('cxx') }}
-    - {{ stdlib("c") }}
+    - ${{ compiler('cxx') }}
+    - ${{ stdlib("c") }}
     - cmake
     - ninja
   host:
@@ -29,21 +31,26 @@ requirements:
     - libboost-devel
     - zlib
   run:
-    - __unix  # [unix]
-    - __win  # [win]
+    - if: win
+      then: __win
+      else: __unix
     # msgpack-cxx-config.cmake calls find_dependency(Boost) and the headers
     # include Boost headers, so consumers need them at build time.
     - libboost-headers
 
-test:
-  commands:
-    - test -f $PREFIX/include/msgpack.hpp  # [unix]
-    - test -f $PREFIX/lib/cmake/msgpack-cxx/msgpack-cxx-config.cmake  # [unix]
-    - if not exist %LIBRARY_INC%\\msgpack.hpp exit 1  # [win]
-    - if not exist %LIBRARY_LIB%\\cmake\\msgpack-cxx\\msgpack-cxx-config.cmake exit 1  # [win]
+tests:
+  - package_contents:
+      files:
+        - if: win
+          then:
+            - Library/include/msgpack.hpp
+            - Library/lib/cmake/msgpack-cxx/msgpack-cxx-config.cmake
+          else:
+            - include/msgpack.hpp
+            - lib/cmake/msgpack-cxx/msgpack-cxx-config.cmake
 
 about:
-  home: https://github.com/msgpack/msgpack-c
+  homepage: https://github.com/msgpack/msgpack-c
   license: BSL-1.0
   license_file: COPYING
   summary: MessagePack implementation for C++
