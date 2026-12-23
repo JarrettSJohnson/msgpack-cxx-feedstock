@@ -12,7 +12,5 @@ libboost_devel:
 - '1.90'
 libboost_headers:
 - '1.90'
-target_platform:
-- win-64
 zlib:
 - '1'
